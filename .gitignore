@@ -1,0 +1,15 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+coverage/
+
+# Environment & local databases
+.env
+.env.local
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+
+# OS & editor files
+.DS_Store
