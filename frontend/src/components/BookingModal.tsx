@@ -8,23 +8,30 @@ interface BookingModalProps {
 }
 
 export const BookingModal: React.FC<BookingModalProps> = ({ event, onClose, onConfirm }) => {
-  const [tickets, setTickets] = useState<number>(1);
+  const [ticketInput, setTicketInput] = useState<string>('1');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const parsedTickets = Number(ticketInput);
+  const validTickets = Number.isInteger(parsedTickets) && parsedTickets >= 1 ? parsedTickets : 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (validTickets < 1) {
+      setError('Please enter a whole number of at least 1 ticket');
+      return;
+    }
     setSubmitting(true);
     try {
-      await onConfirm(tickets);
+      await onConfirm(validTickets);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to complete booking');
       setSubmitting(false);
     }
   };
 
-  const total = (event.ticketPrice * tickets).toFixed(2);
+  const total = (event.ticketPrice * validTickets).toFixed(2);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
@@ -55,8 +62,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({ event, onClose, onCo
               min={1}
               max={event.seatsAvailable}
               step={1}
-              value={tickets}
-              onChange={(e) => setTickets(Math.max(1, Number(e.target.value) || 1))}
+              value={ticketInput}
+              onChange={(e) => setTicketInput(e.target.value)}
               className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
               required
             />

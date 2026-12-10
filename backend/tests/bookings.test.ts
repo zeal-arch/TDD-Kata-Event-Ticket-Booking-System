@@ -237,5 +237,30 @@ describe('Bookings API (/api/events/:id/* & /api/bookings/*)', () => {
       expect(cancelRes.status).toBe(400);
       expect(cancelRes.body.error).toMatch(/started|past/i);
     });
+
+    it('returns 404 for nonexistent events/bookings and 400 for invalid IDs', async () => {
+      const bookMissing = await request(appInstance.app)
+        .post('/api/events/9999/book')
+        .set('Authorization', `Bearer ${aliceToken}`)
+        .send({ tickets: 1 });
+      expect(bookMissing.status).toBe(404);
+
+      const addSeatsMissing = await request(appInstance.app)
+        .post('/api/events/9999/add-seats')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: 10 });
+      expect(addSeatsMissing.status).toBe(404);
+
+      const cancelMissing = await request(appInstance.app)
+        .post('/api/bookings/9999/cancel')
+        .set('Authorization', `Bearer ${aliceToken}`);
+      expect(cancelMissing.status).toBe(404);
+
+      const invalidId = await request(appInstance.app)
+        .post('/api/events/abc/book')
+        .set('Authorization', `Bearer ${aliceToken}`)
+        .send({ tickets: 1 });
+      expect(invalidId.status).toBe(400);
+    });
   });
 });

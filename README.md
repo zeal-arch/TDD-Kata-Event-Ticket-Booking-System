@@ -116,12 +116,12 @@ npm run test:coverage
 
 Latest observed results:
 - **Test Files:** `3 passed (3)` (`tests/auth.test.ts`, `tests/events.test.ts`, `tests/bookings.test.ts`)
-- **Tests:** `22 passed (22)`
+- **Tests:** `24 passed (24)`
 - **V8 Coverage (`src/**/*.ts` excluding `src/server.ts`):**
-  - **Statements:** `92.70%`
-  - **Branches:** `81.08%`
+  - **Statements:** `93.88%`
+  - **Branches:** `84.84%`
   - **Functions:** `98.79%`
-  - **Lines:** `92.70%`
+  - **Lines:** `93.88%`
 
 ---
 

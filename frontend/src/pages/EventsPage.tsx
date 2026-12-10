@@ -28,7 +28,9 @@ export const EventsPage: React.FC = () => {
     try {
       const normalized: SearchFilters = {
         ...activeFilters,
-        dateFrom: activeFilters.dateFrom ? new Date(activeFilters.dateFrom).toISOString() : undefined,
+        dateFrom: activeFilters.dateFrom
+          ? new Date(`${activeFilters.dateFrom}T00:00:00.000`).toISOString()
+          : undefined,
         dateTo: activeFilters.dateTo
           ? new Date(`${activeFilters.dateTo}T23:59:59.999`).toISOString()
           : undefined

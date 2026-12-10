@@ -186,4 +186,16 @@ describe('Auth API (/api/auth)', () => {
       expect(res.status).toBe(400);
     });
   });
+
+  describe('JWT Middleware', () => {
+    it('rejects missing or invalid Bearer tokens on protected routes with 401', async () => {
+      const missing = await request(appInstance.app).get('/api/events');
+      expect(missing.status).toBe(401);
+
+      const badToken = await request(appInstance.app)
+        .get('/api/events')
+        .set('Authorization', 'Bearer not-a-valid-jwt');
+      expect(badToken.status).toBe(401);
+    });
+  });
 });
