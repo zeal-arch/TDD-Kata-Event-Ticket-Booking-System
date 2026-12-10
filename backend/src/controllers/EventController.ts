@@ -1,14 +1,6 @@
 import { Request, Response } from 'express';
-import { BadRequestError } from '../errors/AppError.js';
 import { EventService } from '../services/EventService.js';
-
-function parseIdParam(rawId: unknown): number {
-  const id = Number(rawId);
-  if (!Number.isInteger(id) || id <= 0) {
-    throw new BadRequestError('Invalid event ID');
-  }
-  return id;
-}
+import { parsePositiveIntId } from '../utils/validation.js';
 
 export class EventController {
   constructor(private readonly eventService: EventService) {}
@@ -33,13 +25,13 @@ export class EventController {
   };
 
   update = (req: Request, res: Response): void => {
-    const id = parseIdParam(req.params.id);
+    const id = parsePositiveIntId(req.params.id, 'event ID');
     const event = this.eventService.updateEvent(id, req.body ?? {});
     res.status(200).json({ event });
   };
 
   remove = (req: Request, res: Response): void => {
-    const id = parseIdParam(req.params.id);
+    const id = parsePositiveIntId(req.params.id, 'event ID');
     this.eventService.deleteEvent(id);
     res.status(200).json({ message: 'Event deleted successfully' });
   };
