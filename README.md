@@ -1,0 +1,130 @@
+# TicketPulse — Event Ticket Booking System
+
+A full-stack **Event Ticket Booking System** built using strict **Test-Driven Development (TDD)**, **SOLID** layered architecture, **Node.js + TypeScript + Express + SQLite**, and **React + Tailwind CSS**.
+
+---
+
+## Features
+
+### Backend REST API (`/api`)
+- **Authentication & Authorization (`JWT` + `bcryptjs`)**
+  - `POST /api/auth/register` — Register a user (optional `role: "admin"` protected by `ADMIN_INVITE_SECRET`)
+  - `POST /api/auth/login` — Authenticate and receive a JWT
+- **Protected Events API**
+  - `POST /api/events` — Create a new event (**Admin only**, enforces unique `eventCode`)
+  - `GET /api/events` — List all upcoming events sorted chronologically
+  - `GET /api/events/search` — Filter upcoming events by `name`, `venue`, `category`, `dateFrom`, `dateTo`, `minPrice`, and `maxPrice`
+  - `PUT /api/events/:id` — Update event details (**Admin only**, enforces unique `eventCode`)
+  - `DELETE /api/events/:id` — Delete an event (**Admin only**)
+- **Protected Bookings & Inventory API (Transactional SQLite)**
+  - `POST /api/events/:id/book` — Book `{ tickets }` atomically; validates whole number `>= 1` and `<= seatsAvailable`, disallows past events, snapshots `totalPrice = ticketPrice * tickets` at booking time, and decrements `seatsAvailable`
+  - `POST /api/events/:id/add-seats` — Add `{ seats }` to an event (**Admin only**)
+  - `GET /api/bookings/me` — Retrieve the logged-in user's bookings with associated event details
+  - `POST /api/bookings/:id/cancel` — Cancel a booking (booking owner only, only before event starts), mark as `cancelled`, restore `seatsAvailable`, and block double cancellation
+
+### Frontend SPA (React + TypeScript + Tailwind CSS)
+- User registration and login pages (with demo admin quick-fill on login)
+- Upcoming Events dashboard with multi-field search and filter controls
+- Interactive booking modal with live total price preview; `Book` button automatically disabled for sold-out or already-started events
+- `My Bookings` page displaying booking history, status badges, and conditional `Cancel` action
+- `Admin Console` to create, edit, delete events, and add seat inventory
+
+---
+
+## Architecture & Tech Stack
+
+- **Backend:** Node.js, TypeScript, Express 5, `node:sqlite` (file-backed persistent SQLite database with `WAL` mode, foreign keys, `CHECK` constraints, and `IMMEDIATE` transactions)
+- **Testing:** Vitest + Supertest + `@vitest/coverage-v8` (using temporary file-backed SQLite databases on disk rather than `:memory:`)
+- **Frontend:** React 19, TypeScript, Vite, React Router DOM, Tailwind CSS v4
+
+```text
+├── backend/
+│   ├── src/
+│   │   ├── app.ts              # Express app factory & dependency wiring
+│   │   ├── server.ts           # Entry point & idempotent default admin seed
+│   │   ├── db/                 # SQLite schema & transaction helper
+│   │   ├── errors/             # Typed HTTP error hierarchy
+│   │   ├── middleware/         # JWT auth, admin guard, error handler
+│   │   ├── repositories/       # SQLite persistence layer
+│   │   ├── services/           # Business rules & validation
+│   │   ├── controllers/        # HTTP request/response handlers
+│   │   ├── routes/             # Express routers
+│   │   └── utils/              # Shared parameter & numeric validators
+│   └── tests/                  # Integration & business-rule TDD test suites
+├── frontend/
+│   └── src/
+│       ├── api/                # Typed Fetch client
+│       ├── context/            # AuthContext (JWT session)
+│       ├── components/         # Navbar, EventCard, BookingModal, AdminEventModal
+│       └── pages/              # Login, Register, Events, MyBookings, AdminEvents
+```
+
+---
+
+## Local Setup & Run Instructions
+
+### Prerequisites
+- Node.js **v22+** (tested on `v26.13.1`, which provides built-in `node:sqlite`)
+- `npm`
+
+### 1. Start the Backend API
+```bash
+cd backend
+npm install
+npm run dev
+```
+The API server starts on `http://localhost:4000` using a persistent SQLite database at `backend/data/event_booking.db`.
+
+A default Admin account is seeded automatically on startup:
+- **Email:** `admin@eventhub.local`
+- **Password:** `Admin@123`
+- **Admin Invite Secret (for registering extra admins):** `admin-invite-2026`
+
+Optional environment variables:
+- `PORT` (default: `4000`)
+- `DB_PATH` (default: `./data/event_booking.db`)
+- `JWT_SECRET` (default: dev secret)
+- `ADMIN_INVITE_SECRET` (default: `admin-invite-2026`)
+
+### 2. Start the Frontend Application
+In a separate terminal:
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open `http://localhost:5173` in your browser. Vite proxies `/api/*` requests directly to `http://localhost:4000`.
+
+### 3. Build for Production
+```bash
+# Backend
+cd backend && npm run build
+
+# Frontend
+cd frontend && npm run build
+```
+
+---
+
+## Test Report
+
+Run the backend test suite and coverage report:
+```bash
+cd backend
+npm run test:coverage
+```
+
+Latest observed results:
+- **Test Files:** `3 passed (3)` (`tests/auth.test.ts`, `tests/events.test.ts`, `tests/bookings.test.ts`)
+- **Tests:** `22 passed (22)`
+- **V8 Coverage (`src/**/*.ts` excluding `src/server.ts`):**
+  - **Statements:** `92.70%`
+  - **Branches:** `81.08%`
+  - **Functions:** `98.79%`
+  - **Lines:** `92.70%`
+
+---
+
+## Screenshots
+
+> Add screenshots of the running application here (Events Dashboard, Booking Modal, My Bookings, and Admin Console) before final submission.
