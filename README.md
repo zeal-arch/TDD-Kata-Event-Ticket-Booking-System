@@ -108,20 +108,27 @@ cd frontend && npm run build
 
 ## Test Report
 
-Run the backend test suite and coverage report:
+Run both backend and frontend test suites:
 ```bash
-cd backend
-npm run test:coverage
+# Backend tests + V8 coverage
+cd backend && npm run test:coverage
+
+# Frontend component tests
+cd frontend && npm test
 ```
 
-Latest observed results:
-- **Test Files:** `3 passed (3)` (`tests/auth.test.ts`, `tests/events.test.ts`, `tests/bookings.test.ts`)
-- **Tests:** `24 passed (24)`
-- **V8 Coverage (`src/**/*.ts` excluding `src/server.ts`):**
-  - **Statements:** `93.88%`
-  - **Branches:** `84.84%`
-  - **Functions:** `98.79%`
-  - **Lines:** `93.88%`
+Latest observed results (**30 tests passed across 6 test files**):
+- **Backend (`vitest run --coverage`):**
+  - **Test Files:** `3 passed (3)` (`tests/auth.test.ts`, `tests/events.test.ts`, `tests/bookings.test.ts`)
+  - **Tests:** `24 passed (24)`
+  - **V8 Coverage (`src/**/*.ts` excluding `src/server.ts`):**
+    - **Statements:** `93.88%`
+    - **Branches:** `84.84%`
+    - **Functions:** `98.79%`
+    - **Lines:** `93.88%`
+- **Frontend (`vitest run`):**
+  - **Test Files:** `3 passed (3)` (`src/tests/EventCard.test.tsx`, `src/tests/BookingModal.test.tsx`, `src/tests/MyBookingsPage.test.tsx`)
+  - **Tests:** `6 passed (6)`
 
 ---
 
