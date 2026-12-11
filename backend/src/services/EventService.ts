@@ -2,10 +2,10 @@ import { BadRequestError, ConflictError, NotFoundError } from '../errors/AppErro
 import {
   CreateEventData,
   EventRecord,
-  EventRepository,
   EventSearchFilters,
+  IEventRepository,
   UpdateEventData
-} from '../repositories/EventRepository.js';
+} from '../repositories/types.js';
 
 export interface EventPayloadInput {
   eventCode?: unknown;
@@ -80,9 +80,9 @@ function parseOptionalNumber(value: unknown, fieldName: string): number | undefi
 }
 
 export class EventService {
-  constructor(private readonly eventRepository: EventRepository) {}
+  constructor(private readonly eventRepository: IEventRepository) {}
 
-  createEvent(input: EventPayloadInput): EventRecord {
+  async createEvent(input: EventPayloadInput): Promise<EventRecord> {
     const data: CreateEventData = {
       eventCode: parseRequiredString(input.eventCode, 'eventCode'),
       name: parseRequiredString(input.name, 'name'),
@@ -93,7 +93,7 @@ export class EventService {
       seatsAvailable: parseNonNegativeInteger(input.seatsAvailable, 'seatsAvailable')
     };
 
-    const existingWithCode = this.eventRepository.findByEventCode(data.eventCode);
+    const existingWithCode = await this.eventRepository.findByEventCode(data.eventCode);
     if (existingWithCode) {
       throw new ConflictError(`An event with event code "${data.eventCode}" already exists`);
     }
@@ -101,11 +101,11 @@ export class EventService {
     return this.eventRepository.create(data);
   }
 
-  listUpcomingEvents(includePast = false): EventRecord[] {
+  async listUpcomingEvents(includePast = false): Promise<EventRecord[]> {
     return this.eventRepository.listUpcoming(new Date().toISOString(), includePast);
   }
 
-  searchEvents(query: SearchQueryInput): EventRecord[] {
+  async searchEvents(query: SearchQueryInput): Promise<EventRecord[]> {
     const dateFromStr = parseOptionalString(query.dateFrom);
     const dateToStr = parseOptionalString(query.dateTo);
 
@@ -123,8 +123,8 @@ export class EventService {
     return this.eventRepository.search(filters, new Date().toISOString());
   }
 
-  updateEvent(id: number, input: EventPayloadInput): EventRecord {
-    const existing = this.eventRepository.findById(id);
+  async updateEvent(id: number, input: EventPayloadInput): Promise<EventRecord> {
+    const existing = await this.eventRepository.findById(id);
     if (!existing) {
       throw new NotFoundError('Event not found');
     }
@@ -133,7 +133,7 @@ export class EventService {
 
     if (input.eventCode !== undefined) {
       const code = parseRequiredString(input.eventCode, 'eventCode');
-      const duplicate = this.eventRepository.findByEventCode(code);
+      const duplicate = await this.eventRepository.findByEventCode(code);
       if (duplicate && duplicate.id !== id) {
         throw new ConflictError(`An event with event code "${code}" already exists`);
       }
@@ -158,15 +158,15 @@ export class EventService {
       updateData.seatsAvailable = parseNonNegativeInteger(input.seatsAvailable, 'seatsAvailable');
     }
 
-    const updated = this.eventRepository.update(id, updateData);
+    const updated = await this.eventRepository.update(id, updateData);
     if (!updated) {
       throw new NotFoundError('Event not found');
     }
     return updated;
   }
 
-  deleteEvent(id: number): void {
-    const deleted = this.eventRepository.delete(id);
+  async deleteEvent(id: number): Promise<void> {
+    const deleted = await this.eventRepository.delete(id);
     if (!deleted) {
       throw new NotFoundError('Event not found');
     }

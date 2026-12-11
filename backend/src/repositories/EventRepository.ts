@@ -1,48 +1,13 @@
 import { DatabaseSync, SQLInputValue } from 'node:sqlite';
+import {
+  CreateEventData,
+  EventRecord,
+  EventSearchFilters,
+  IEventRepository,
+  UpdateEventData
+} from './types.js';
 
-export interface EventRecord {
-  id: number;
-  eventCode: string;
-  name: string;
-  venue: string;
-  category: string;
-  dateTime: string;
-  ticketPrice: number;
-  seatsAvailable: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface CreateEventData {
-  eventCode: string;
-  name: string;
-  venue: string;
-  category: string;
-  dateTime: string;
-  ticketPrice: number;
-  seatsAvailable: number;
-}
-
-export interface UpdateEventData {
-  eventCode?: string;
-  name?: string;
-  venue?: string;
-  category?: string;
-  dateTime?: string;
-  ticketPrice?: number;
-  seatsAvailable?: number;
-}
-
-export interface EventSearchFilters {
-  name?: string;
-  venue?: string;
-  category?: string;
-  dateFrom?: string;
-  dateTo?: string;
-  minPrice?: number;
-  maxPrice?: number;
-  includePast?: boolean;
-}
+export type { CreateEventData, EventRecord, EventSearchFilters, UpdateEventData };
 
 interface EventRow {
   id: number;
@@ -75,10 +40,10 @@ function mapEventRow(row: EventRow): EventRecord {
 const EVENT_SELECT_COLUMNS =
   'id, event_code, name, venue, category, date_time, ticket_price, seats_available, created_at, updated_at';
 
-export class EventRepository {
+export class EventRepository implements IEventRepository {
   constructor(private readonly db: DatabaseSync) {}
 
-  findById(id: number): EventRecord | null {
+  async findById(id: number): Promise<EventRecord | null> {
     const row = this.db
       .prepare(`SELECT ${EVENT_SELECT_COLUMNS} FROM events WHERE id = ?`)
       .get(id) as EventRow | undefined;
@@ -86,7 +51,7 @@ export class EventRepository {
     return row ? mapEventRow(row) : null;
   }
 
-  findByEventCode(eventCode: string): EventRecord | null {
+  async findByEventCode(eventCode: string): Promise<EventRecord | null> {
     const row = this.db
       .prepare(`SELECT ${EVENT_SELECT_COLUMNS} FROM events WHERE LOWER(event_code) = LOWER(?)`)
       .get(eventCode.trim()) as EventRow | undefined;
@@ -94,7 +59,7 @@ export class EventRepository {
     return row ? mapEventRow(row) : null;
   }
 
-  create(data: CreateEventData): EventRecord {
+  async create(data: CreateEventData): Promise<EventRecord> {
     const now = new Date().toISOString();
     const result = this.db
       .prepare(
@@ -121,8 +86,8 @@ export class EventRepository {
     };
   }
 
-  update(id: number, data: UpdateEventData): EventRecord | null {
-    const existing = this.findById(id);
+  async update(id: number, data: UpdateEventData): Promise<EventRecord | null> {
+    const existing = await this.findById(id);
     if (!existing) {
       return null;
     }
@@ -160,12 +125,12 @@ export class EventRepository {
     return updated;
   }
 
-  delete(id: number): boolean {
+  async delete(id: number): Promise<boolean> {
     const result = this.db.prepare('DELETE FROM events WHERE id = ?').run(id);
     return Number(result.changes) > 0;
   }
 
-  listUpcoming(nowIso: string, includePast = false): EventRecord[] {
+  async listUpcoming(nowIso: string, includePast = false): Promise<EventRecord[]> {
     if (includePast) {
       const rows = this.db
         .prepare(`SELECT ${EVENT_SELECT_COLUMNS} FROM events ORDER BY date_time ASC`)
@@ -179,7 +144,7 @@ export class EventRepository {
     return rows.map(mapEventRow);
   }
 
-  search(filters: EventSearchFilters, nowIso: string): EventRecord[] {
+  async search(filters: EventSearchFilters, nowIso: string): Promise<EventRecord[]> {
     const clauses: string[] = [];
     const params: SQLInputValue[] = [];
 
@@ -224,13 +189,13 @@ export class EventRepository {
     return rows.map(mapEventRow);
   }
 
-  adjustSeats(id: number, delta: number): EventRecord {
+  async adjustSeats(id: number, delta: number): Promise<EventRecord> {
     const updatedAt = new Date().toISOString();
     this.db
       .prepare('UPDATE events SET seats_available = seats_available + ?, updated_at = ? WHERE id = ?')
       .run(delta, updatedAt, id);
 
-    const updated = this.findById(id);
+    const updated = await this.findById(id);
     if (!updated) {
       throw new Error(`Event ${id} not found after seat adjustment`);
     }

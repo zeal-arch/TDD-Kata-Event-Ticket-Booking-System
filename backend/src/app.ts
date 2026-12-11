@@ -1,16 +1,14 @@
 import cors from 'cors';
 import express, { Express } from 'express';
-import { DatabaseSync } from 'node:sqlite';
 import { getSupabaseConfig } from './config/supabase.js';
 import { AuthController } from './controllers/AuthController.js';
 import { BookingController } from './controllers/BookingController.js';
 import { EventController } from './controllers/EventController.js';
-import { openDatabase } from './db/database.js';
 import { createAuthMiddleware } from './middleware/authMiddleware.js';
 import { errorHandler } from './middleware/errorHandler.js';
-import { BookingRepository } from './repositories/BookingRepository.js';
-import { EventRepository } from './repositories/EventRepository.js';
-import { UserRepository } from './repositories/UserRepository.js';
+import { PostgresStore } from './repositories/PostgresStore.js';
+import { SqliteStore } from './repositories/SqliteStore.js';
+import { DatabaseStore } from './repositories/types.js';
 import { createAuthRouter } from './routes/authRoutes.js';
 import { createBookingRouter } from './routes/bookingRoutes.js';
 import { createEventRouter } from './routes/eventRoutes.js';
@@ -19,7 +17,9 @@ import { BookingService } from './services/BookingService.js';
 import { EventService } from './services/EventService.js';
 
 export interface AppConfig {
-  dbPath: string;
+  dbPath?: string;
+  databaseUrl?: string;
+  store?: DatabaseStore;
   jwtSecret: string;
   adminInviteSecret?: string;
   supabaseUrl?: string;
@@ -28,21 +28,30 @@ export interface AppConfig {
 
 export interface AppInstance {
   app: Express;
-  db: DatabaseSync;
-  close: () => void;
+  store: DatabaseStore;
+  close: () => void | Promise<void>;
+}
+
+function resolveStore(config: AppConfig): DatabaseStore {
+  if (config.store) {
+    return config.store;
+  }
+  if (config.databaseUrl) {
+    return PostgresStore.fromConnectionString(config.databaseUrl);
+  }
+  if (config.dbPath) {
+    return new SqliteStore(config.dbPath);
+  }
+  throw new Error('Provide one of store, databaseUrl, or dbPath in AppConfig');
 }
 
 export function createApp(config: AppConfig): AppInstance {
-  const db = openDatabase(config.dbPath);
+  const store = resolveStore(config);
   const adminInviteSecret = config.adminInviteSecret ?? '';
 
-  const userRepository = new UserRepository(db);
-  const eventRepository = new EventRepository(db);
-  const bookingRepository = new BookingRepository(db);
-
-  const authService = new AuthService(userRepository, config.jwtSecret, adminInviteSecret);
-  const eventService = new EventService(eventRepository);
-  const bookingService = new BookingService(db, bookingRepository, eventRepository);
+  const authService = new AuthService(store.users, config.jwtSecret, adminInviteSecret);
+  const eventService = new EventService(store.events);
+  const bookingService = new BookingService(store);
 
   const authController = new AuthController(authService);
   const eventController = new EventController(eventService);
@@ -61,7 +70,7 @@ export function createApp(config: AppConfig): AppInstance {
   app.get('/api/health', (_req, res) => {
     res.status(200).json({
       status: 'ok',
-      database: 'sqlite',
+      database: store.kind,
       supabaseConfigured: supabaseConfig.configured
     });
   });
@@ -74,11 +83,7 @@ export function createApp(config: AppConfig): AppInstance {
 
   return {
     app,
-    db,
-    close: () => {
-      if (db.isOpen) {
-        db.close();
-      }
-    }
+    store,
+    close: () => store.close()
   };
 }

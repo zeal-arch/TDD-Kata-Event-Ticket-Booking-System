@@ -1,22 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
+import { CreateUserInput, IUserRepository, UserRecord, UserRole } from './types.js';
 
-export type UserRole = 'user' | 'admin';
-
-export interface UserRecord {
-  id: number;
-  name: string;
-  email: string;
-  passwordHash: string;
-  role: UserRole;
-  createdAt: string;
-}
-
-export interface CreateUserInput {
-  name: string;
-  email: string;
-  passwordHash: string;
-  role: UserRole;
-}
+export type { CreateUserInput, UserRecord, UserRole };
 
 interface UserRow {
   id: number;
@@ -38,10 +23,10 @@ function mapUserRow(row: UserRow): UserRecord {
   };
 }
 
-export class UserRepository {
+export class UserRepository implements IUserRepository {
   constructor(private readonly db: DatabaseSync) {}
 
-  findByEmail(email: string): UserRecord | null {
+  async findByEmail(email: string): Promise<UserRecord | null> {
     const row = this.db
       .prepare('SELECT id, name, email, password_hash, role, created_at FROM users WHERE email = ?')
       .get(email.trim().toLowerCase()) as UserRow | undefined;
@@ -49,7 +34,7 @@ export class UserRepository {
     return row ? mapUserRow(row) : null;
   }
 
-  findById(id: number): UserRecord | null {
+  async findById(id: number): Promise<UserRecord | null> {
     const row = this.db
       .prepare('SELECT id, name, email, password_hash, role, created_at FROM users WHERE id = ?')
       .get(id) as UserRow | undefined;
@@ -57,7 +42,7 @@ export class UserRepository {
     return row ? mapUserRow(row) : null;
   }
 
-  create(input: CreateUserInput): UserRecord {
+  async create(input: CreateUserInput): Promise<UserRecord> {
     const now = new Date().toISOString();
     const normalizedEmail = input.email.trim().toLowerCase();
 

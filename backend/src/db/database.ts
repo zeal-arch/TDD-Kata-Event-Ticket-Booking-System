@@ -59,18 +59,3 @@ export function openDatabase(dbPath: string): DatabaseSync {
 
   return db;
 }
-
-/**
- * Executes a callback inside an atomic SQLite IMMEDIATE transaction.
- */
-export function runInTransaction<T>(db: DatabaseSync, fn: () => T): T {
-  db.exec('BEGIN IMMEDIATE;');
-  try {
-    const result = fn();
-    db.exec('COMMIT;');
-    return result;
-  } catch (error) {
-    db.exec('ROLLBACK;');
-    throw error;
-  }
-}

@@ -33,9 +33,9 @@ A full-stack **Event Ticket Booking System** built using strict **Test-Driven De
 
 ## Architecture & Tech Stack
 
-- **Backend:** Node.js, TypeScript, Express 5, `node:sqlite` (file-backed persistent SQLite database with `WAL` mode, foreign keys, `CHECK` constraints, and `IMMEDIATE` transactions)
-- **Testing:** Vitest + Supertest + `@vitest/coverage-v8` (using temporary file-backed SQLite databases on disk rather than `:memory:`)
-- **Frontend:** React 19, TypeScript, Vite, React Router DOM, Tailwind CSS v4
+- **Backend:** Node.js, TypeScript, Express 5, supporting both **PostgreSQL / Supabase** (`pg` with `BEGIN`/`COMMIT`/`ROLLBACK` and `FOR UPDATE` row locking when `DATABASE_URL` is configured) and file-backed **SQLite** (`node:sqlite` with `WAL` mode, foreign keys, `CHECK` constraints, and `IMMEDIATE` transactions)
+- **Testing:** Vitest + Supertest + `@vitest/coverage-v8` + React Testing Library (using temporary file-backed SQLite databases on disk rather than `:memory:`, mocked `pg.Pool` unit/integration tests, full-app React UI E2E, and live full-stack server E2E)
+- **Frontend:** React 19, TypeScript, Vite, React Router DOM, Tailwind CSS v4 (BookMyShow-inspired responsive UI)
 
 ```text
 ├── backend/
@@ -45,12 +45,13 @@ A full-stack **Event Ticket Booking System** built using strict **Test-Driven De
 │   │   ├── db/                 # SQLite schema & transaction helper
 │   │   ├── errors/             # Typed HTTP error hierarchy
 │   │   ├── middleware/         # JWT auth, admin guard, error handler
-│   │   ├── repositories/       # SQLite persistence layer
+│   │   ├── repositories/       # DatabaseStore adapters (SqliteStore & PostgresStore)
 │   │   ├── services/           # Business rules & validation
 │   │   ├── controllers/        # HTTP request/response handlers
 │   │   ├── routes/             # Express routers
 │   │   └── utils/              # Shared parameter & numeric validators
-│   └── tests/                  # Integration & business-rule TDD test suites
+│   ├── supabase/               # PostgreSQL schema SQL (users, events, bookings, RLS)
+│   └── tests/                  # Integration, unit, and live full-stack E2E test suites
 ├── frontend/
 │   └── src/
 │       ├── api/                # Typed Fetch client
@@ -80,11 +81,13 @@ A default Admin account is seeded automatically on startup:
 - **Password:** `admin@dummy.com`
 - **Admin Invite Secret (for registering extra admins):** `admin-invite-2026`
 
-Optional environment variables:
+Optional environment variables (see `backend/.env.example`):
 - `PORT` (default: `4000`)
-- `DB_PATH` (default: `./data/event_booking.db`)
+- `DATABASE_URL` (optional; set to your Supabase PostgreSQL connection string to run against Postgres instead of SQLite)
+- `DB_PATH` (default: `./data/event_booking.db`, used when `DATABASE_URL` is unset)
 - `JWT_SECRET` (default: dev secret)
 - `ADMIN_INVITE_SECRET` (default: `admin-invite-2026`)
+- `SUPABASE_URL` & `SUPABASE_PUBLISHABLE_KEY` (optional; reported on `GET /api/health`)
 
 ### 2. Start the Frontend Application
 In a separate terminal:
@@ -117,15 +120,15 @@ cd backend && npm run test:coverage
 cd frontend && npm test
 ```
 
-Latest observed results (**35 tests passed across 9 test files**):
+Latest observed results (**37 tests passed across 10 test files**):
 - **Backend (`vitest run --coverage`):**
-  - **Test Files:** `4 passed (4)` (`tests/auth.test.ts`, `tests/events.test.ts`, `tests/bookings.test.ts`, `tests/e2e.fullstack.test.ts`)
-  - **Tests:** `26 passed (26)` (including live Vite proxy → Express → SQLite restart persistence E2E)
-  - **V8 Coverage (`src/**/*.ts` excluding `src/server.ts`):**
-    - **Statements:** `94.16%`
-    - **Branches:** `85.71%`
-    - **Functions:** `98.80%`
-    - **Lines:** `94.16%`
+  - **Test Files:** `5 passed (5)` (`tests/auth.test.ts`, `tests/events.test.ts`, `tests/bookings.test.ts`, `tests/postgresStore.test.ts`, `tests/e2e.fullstack.test.ts`)
+  - **Tests:** `28 passed (28)` (including Supabase PostgreSQL adapter tests and live Vite proxy → Express → SQLite restart persistence E2E)
+  - **V8 Coverage (`src/**/*.ts` excluding `src/server.ts` & `src/repositories/types.ts`):**
+    - **Statements:** `94.14%`
+    - **Branches:** `83.27%`
+    - **Functions:** `98.31%`
+    - **Lines:** `94.14%`
 - **Frontend (`vitest run`):**
   - **Test Files:** `5 passed (5)` (`src/tests/EventCard.test.tsx`, `src/tests/BookingModal.test.tsx`, `src/tests/MyBookingsPage.test.tsx`, `src/tests/supabase.test.ts`, `src/tests/App.e2e.test.tsx`)
   - **Tests:** `9 passed (9)` (including full-app UI end-to-end journey)

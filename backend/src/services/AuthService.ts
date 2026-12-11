@@ -6,7 +6,7 @@ import {
   ForbiddenError,
   UnauthorizedError
 } from '../errors/AppError.js';
-import { UserRecord, UserRepository, UserRole } from '../repositories/UserRepository.js';
+import { IUserRepository, UserRecord, UserRole } from '../repositories/types.js';
 
 export interface PublicUser {
   id: number;
@@ -48,7 +48,7 @@ function toPublicUser(user: UserRecord): PublicUser {
 
 export class AuthService {
   constructor(
-    private readonly userRepository: UserRepository,
+    private readonly userRepository: IUserRepository,
     private readonly jwtSecret: string,
     private readonly adminInviteSecret: string
   ) {}
@@ -85,13 +85,13 @@ export class AuthService {
       }
     }
 
-    const existing = this.userRepository.findByEmail(email);
+    const existing = await this.userRepository.findByEmail(email);
     if (existing) {
       throw new ConflictError('A user with this email already exists');
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
-    const created = this.userRepository.create({
+    const created = await this.userRepository.create({
       name,
       email,
       passwordHash,
@@ -112,7 +112,7 @@ export class AuthService {
       throw new BadRequestError('Email and password are required');
     }
 
-    const user = this.userRepository.findByEmail(email);
+    const user = await this.userRepository.findByEmail(email);
     if (!user) {
       throw new UnauthorizedError('Invalid email or password');
     }

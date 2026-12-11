@@ -1,12 +1,10 @@
-import { DatabaseSync } from 'node:sqlite';
-import { runInTransaction } from '../db/database.js';
 import { BadRequestError, ForbiddenError, NotFoundError } from '../errors/AppError.js';
 import {
   BookingRecord,
-  BookingRepository,
-  BookingWithEvent
-} from '../repositories/BookingRepository.js';
-import { EventRecord, EventRepository } from '../repositories/EventRepository.js';
+  BookingWithEvent,
+  DatabaseStore,
+  EventRecord
+} from '../repositories/types.js';
 import { parsePositiveWholeNumber } from '../utils/validation.js';
 
 export interface BookingActionResult {
@@ -15,17 +13,17 @@ export interface BookingActionResult {
 }
 
 export class BookingService {
-  constructor(
-    private readonly db: DatabaseSync,
-    private readonly bookingRepository: BookingRepository,
-    private readonly eventRepository: EventRepository
-  ) {}
+  constructor(private readonly store: DatabaseStore) {}
 
-  bookTickets(userId: number, eventId: number, rawTickets: unknown): BookingActionResult {
+  async bookTickets(
+    userId: number,
+    eventId: number,
+    rawTickets: unknown
+  ): Promise<BookingActionResult> {
     const tickets = parsePositiveWholeNumber(rawTickets, 'tickets');
 
-    return runInTransaction(this.db, () => {
-      const event = this.eventRepository.findById(eventId);
+    return this.store.inTransaction(async ({ events, bookings }) => {
+      const event = await events.findById(eventId, { forUpdate: true });
       if (!event) {
         throw new NotFoundError('Event not found');
       }
@@ -40,9 +38,9 @@ export class BookingService {
         );
       }
 
-      const updatedEvent = this.eventRepository.adjustSeats(event.id, -tickets);
+      const updatedEvent = await events.adjustSeats(event.id, -tickets);
       const totalPrice = Number((event.ticketPrice * tickets).toFixed(2));
-      const booking = this.bookingRepository.create({
+      const booking = await bookings.create({
         userId,
         eventId: event.id,
         tickets,
@@ -56,25 +54,25 @@ export class BookingService {
     });
   }
 
-  addSeats(eventId: number, rawSeats: unknown): EventRecord {
+  async addSeats(eventId: number, rawSeats: unknown): Promise<EventRecord> {
     const seats = parsePositiveWholeNumber(rawSeats, 'seats');
 
-    return runInTransaction(this.db, () => {
-      const event = this.eventRepository.findById(eventId);
+    return this.store.inTransaction(async ({ events }) => {
+      const event = await events.findById(eventId, { forUpdate: true });
       if (!event) {
         throw new NotFoundError('Event not found');
       }
-      return this.eventRepository.adjustSeats(event.id, seats);
+      return events.adjustSeats(event.id, seats);
     });
   }
 
-  getUserBookings(userId: number): BookingWithEvent[] {
-    return this.bookingRepository.findByUserIdWithEvent(userId);
+  async getUserBookings(userId: number): Promise<BookingWithEvent[]> {
+    return this.store.bookings.findByUserIdWithEvent(userId);
   }
 
-  cancelBooking(userId: number, bookingId: number): BookingActionResult {
-    return runInTransaction(this.db, () => {
-      const booking = this.bookingRepository.findById(bookingId);
+  async cancelBooking(userId: number, bookingId: number): Promise<BookingActionResult> {
+    return this.store.inTransaction(async ({ events, bookings }) => {
+      const booking = await bookings.findById(bookingId, { forUpdate: true });
       if (!booking) {
         throw new NotFoundError('Booking not found');
       }
@@ -87,7 +85,7 @@ export class BookingService {
         throw new BadRequestError('Booking is already cancelled');
       }
 
-      const event = this.eventRepository.findById(booking.eventId);
+      const event = await events.findById(booking.eventId, { forUpdate: true });
       if (!event) {
         throw new NotFoundError('Associated event not found');
       }
@@ -96,8 +94,8 @@ export class BookingService {
         throw new BadRequestError('Cannot cancel a booking after the event has started');
       }
 
-      const cancelledBooking = this.bookingRepository.markCancelled(booking.id);
-      const updatedEvent = this.eventRepository.adjustSeats(event.id, booking.tickets);
+      const cancelledBooking = await bookings.markCancelled(booking.id);
+      const updatedEvent = await events.adjustSeats(event.id, booking.tickets);
 
       return {
         booking: cancelledBooking,

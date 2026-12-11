@@ -1,29 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
+import { BookingRecord, BookingStatus, BookingWithEvent, IBookingRepository } from './types.js';
 
-export type BookingStatus = 'confirmed' | 'cancelled';
-
-export interface BookingRecord {
-  id: number;
-  userId: number;
-  eventId: number;
-  tickets: number;
-  totalPrice: number;
-  bookedAt: string;
-  status: BookingStatus;
-}
-
-export interface BookingWithEvent extends BookingRecord {
-  event: {
-    id: number;
-    eventCode: string;
-    name: string;
-    venue: string;
-    category: string;
-    dateTime: string;
-    ticketPrice: number;
-    seatsAvailable: number;
-  };
-}
+export type { BookingRecord, BookingStatus, BookingWithEvent };
 
 interface BookingRow {
   id: number;
@@ -57,15 +35,15 @@ function mapBookingRow(row: BookingRow): BookingRecord {
   };
 }
 
-export class BookingRepository {
+export class BookingRepository implements IBookingRepository {
   constructor(private readonly db: DatabaseSync) {}
 
-  create(input: {
+  async create(input: {
     userId: number;
     eventId: number;
     tickets: number;
     totalPrice: number;
-  }): BookingRecord {
+  }): Promise<BookingRecord> {
     const bookedAt = new Date().toISOString();
     const result = this.db
       .prepare(
@@ -85,7 +63,7 @@ export class BookingRepository {
     };
   }
 
-  findById(id: number): BookingRecord | null {
+  async findById(id: number): Promise<BookingRecord | null> {
     const row = this.db
       .prepare(
         'SELECT id, user_id, event_id, tickets, total_price, booked_at, status FROM bookings WHERE id = ?'
@@ -95,7 +73,7 @@ export class BookingRepository {
     return row ? mapBookingRow(row) : null;
   }
 
-  findByUserIdWithEvent(userId: number): BookingWithEvent[] {
+  async findByUserIdWithEvent(userId: number): Promise<BookingWithEvent[]> {
     const rows = this.db
       .prepare(
         `SELECT
@@ -125,9 +103,9 @@ export class BookingRepository {
     }));
   }
 
-  markCancelled(id: number): BookingRecord {
+  async markCancelled(id: number): Promise<BookingRecord> {
     this.db.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?").run(id);
-    const updated = this.findById(id);
+    const updated = await this.findById(id);
     if (!updated) {
       throw new Error(`Booking ${id} not found after cancellation`);
     }
