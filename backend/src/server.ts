@@ -8,6 +8,23 @@ const DB_PATH = process.env.DB_PATH ?? path.resolve(process.cwd(), 'data', 'even
 const JWT_SECRET = process.env.JWT_SECRET ?? 'dev-event-ticket-booking-secret-change-in-prod';
 const ADMIN_INVITE_SECRET = process.env.ADMIN_INVITE_SECRET ?? 'admin-invite-2026';
 
+async function ensureAdmin(
+  userRepo: UserRepository,
+  name: string,
+  email: string,
+  password: string
+): Promise<void> {
+  if (!userRepo.findByEmail(email)) {
+    const passwordHash = await bcrypt.hash(password, 10);
+    userRepo.create({
+      name,
+      email,
+      passwordHash,
+      role: 'admin'
+    });
+  }
+}
+
 async function start(): Promise<void> {
   const { app, db } = createApp({
     dbPath: DB_PATH,
@@ -15,19 +32,15 @@ async function start(): Promise<void> {
     adminInviteSecret: ADMIN_INVITE_SECRET
   });
 
-  // Seed default admin account idempotently for local setup and evaluation
+  // Seed default admin accounts idempotently for local setup and evaluation
   const userRepo = new UserRepository(db);
-  const defaultAdminEmail = process.env.DEFAULT_ADMIN_EMAIL ?? 'admin@eventhub.local';
-  const defaultAdminPassword = process.env.DEFAULT_ADMIN_PASSWORD ?? 'Admin@123';
-  if (!userRepo.findByEmail(defaultAdminEmail)) {
-    const passwordHash = await bcrypt.hash(defaultAdminPassword, 10);
-    userRepo.create({
-      name: 'System Admin',
-      email: defaultAdminEmail,
-      passwordHash,
-      role: 'admin'
-    });
-  }
+  await ensureAdmin(
+    userRepo,
+    'System Admin',
+    process.env.DEFAULT_ADMIN_EMAIL ?? 'admin@dummy.com',
+    process.env.DEFAULT_ADMIN_PASSWORD ?? 'admin@dummy.com'
+  );
+  await ensureAdmin(userRepo, 'System Admin', 'admin@eventhub.local', 'Admin@123');
 
   app.listen(PORT, () => {
     console.log(`Event Ticket Booking API running on http://localhost:${PORT}`);

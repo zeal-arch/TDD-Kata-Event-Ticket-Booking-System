@@ -26,8 +26,8 @@ export const LoginPage: React.FC = () => {
   };
 
   const fillDemoAdmin = () => {
-    setEmail('admin@eventhub.local');
-    setPassword('Admin@123');
+    setEmail('admin@dummy.com');
+    setPassword('admin@dummy.com');
   };
 
   return (
@@ -85,8 +85,8 @@ export const LoginPage: React.FC = () => {
         <div className="mt-5 rounded-xl bg-slate-50 p-3.5 text-xs text-slate-600">
           <div className="flex items-center justify-between">
             <span>
-              Demo Admin: <code className="font-semibold">admin@eventhub.local</code> /{' '}
-              <code className="font-semibold">Admin@123</code>
+              Demo Admin: <code className="font-semibold">admin@dummy.com</code> /{' '}
+              <code className="font-semibold">admin@dummy.com</code>
             </span>
             <button
               type="button"

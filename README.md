@@ -76,8 +76,8 @@ npm run dev
 The API server starts on `http://localhost:4000` using a persistent SQLite database at `backend/data/event_booking.db`.
 
 A default Admin account is seeded automatically on startup:
-- **Email:** `admin@eventhub.local`
-- **Password:** `Admin@123`
+- **Email:** `admin@dummy.com`
+- **Password:** `admin@dummy.com`
 - **Admin Invite Secret (for registering extra admins):** `admin-invite-2026`
 
 Optional environment variables:
