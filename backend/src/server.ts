@@ -32,7 +32,7 @@ async function ensureAdmin(
 }
 
 async function start(): Promise<void> {
-  const { app, db } = createApp({
+  const { app, db, close } = createApp({
     dbPath: DB_PATH,
     jwtSecret: JWT_SECRET,
     adminInviteSecret: ADMIN_INVITE_SECRET
@@ -48,9 +48,18 @@ async function start(): Promise<void> {
   );
   await ensureAdmin(userRepo, 'System Admin', 'admin@eventhub.local', 'Admin@123');
 
-  app.listen(PORT, () => {
+  const server = app.listen(PORT, () => {
     console.log(`Event Ticket Booking API running on http://localhost:${PORT}`);
   });
+
+  const shutdown = () => {
+    server.close(() => {
+      close();
+      process.exit(0);
+    });
+  };
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
 }
 
 start().catch((err) => {
