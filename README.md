@@ -120,7 +120,7 @@ cd backend && npm run test:coverage
 cd frontend && npm test
 ```
 
-Latest observed results (**37 tests passed across 10 test files**):
+Latest observed results (**39 tests passed across 11 test files**):
 - **Backend (`vitest run --coverage`):**
   - **Test Files:** `5 passed (5)` (`tests/auth.test.ts`, `tests/events.test.ts`, `tests/bookings.test.ts`, `tests/postgresStore.test.ts`, `tests/e2e.fullstack.test.ts`)
   - **Tests:** `28 passed (28)` (including Supabase PostgreSQL adapter tests and live Vite proxy → Express → SQLite restart persistence E2E)
@@ -130,8 +130,8 @@ Latest observed results (**37 tests passed across 10 test files**):
     - **Functions:** `98.31%`
     - **Lines:** `94.14%`
 - **Frontend (`vitest run`):**
-  - **Test Files:** `5 passed (5)` (`src/tests/EventCard.test.tsx`, `src/tests/BookingModal.test.tsx`, `src/tests/MyBookingsPage.test.tsx`, `src/tests/supabase.test.ts`, `src/tests/App.e2e.test.tsx`)
-  - **Tests:** `9 passed (9)` (including full-app UI end-to-end journey)
+  - **Test Files:** `6 passed (6)` (`src/tests/EventCard.test.tsx`, `src/tests/BookingModal.test.tsx`, `src/tests/MyBookingsPage.test.tsx`, `src/tests/supabase.test.ts`, `src/tests/authSession.test.tsx`, `src/tests/App.e2e.test.tsx`)
+  - **Tests:** `11 passed (11)` (including JWT session expiry redirect & full-app UI end-to-end journey)
 
 ---
 

@@ -28,6 +28,12 @@ export function clearAuthSession(): void {
   localStorage.removeItem(USER_KEY);
 }
 
+let unauthorizedHandler: (() => void) | null = null;
+
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  unauthorizedHandler = handler;
+}
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = getStoredToken();
   const headers: Record<string, string> = {
@@ -46,6 +52,10 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
   const data = (await response.json().catch(() => ({}))) as { error?: string } & T;
   if (!response.ok) {
+    if (response.status === 401 && token && !path.startsWith('/auth/')) {
+      clearAuthSession();
+      unauthorizedHandler?.();
+    }
     throw new Error(data.error ?? `Request failed (${response.status})`);
   }
   return data;
