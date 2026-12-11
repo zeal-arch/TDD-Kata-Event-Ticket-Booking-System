@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express, { Express } from 'express';
 import { DatabaseSync } from 'node:sqlite';
+import { getSupabaseConfig } from './config/supabase.js';
 import { AuthController } from './controllers/AuthController.js';
 import { BookingController } from './controllers/BookingController.js';
 import { EventController } from './controllers/EventController.js';
@@ -21,6 +22,8 @@ export interface AppConfig {
   dbPath: string;
   jwtSecret: string;
   adminInviteSecret?: string;
+  supabaseUrl?: string;
+  supabasePublishableKey?: string;
 }
 
 export interface AppInstance {
@@ -46,12 +49,21 @@ export function createApp(config: AppConfig): AppInstance {
   const bookingController = new BookingController(bookingService);
   const requireAuth = createAuthMiddleware(config.jwtSecret);
 
+  const supabaseConfig = getSupabaseConfig({
+    url: config.supabaseUrl,
+    publishableKey: config.supabasePublishableKey
+  });
+
   const app = express();
   app.use(cors());
   app.use(express.json());
 
   app.get('/api/health', (_req, res) => {
-    res.status(200).json({ status: 'ok' });
+    res.status(200).json({
+      status: 'ok',
+      database: 'sqlite',
+      supabaseConfigured: supabaseConfig.configured
+    });
   });
 
   app.use('/api/auth', createAuthRouter(authController));

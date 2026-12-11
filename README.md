@@ -117,18 +117,18 @@ cd backend && npm run test:coverage
 cd frontend && npm test
 ```
 
-Latest observed results (**30 tests passed across 6 test files**):
+Latest observed results (**33 tests passed across 7 test files**):
 - **Backend (`vitest run --coverage`):**
   - **Test Files:** `3 passed (3)` (`tests/auth.test.ts`, `tests/events.test.ts`, `tests/bookings.test.ts`)
-  - **Tests:** `24 passed (24)`
+  - **Tests:** `25 passed (25)`
   - **V8 Coverage (`src/**/*.ts` excluding `src/server.ts`):**
-    - **Statements:** `93.88%`
-    - **Branches:** `84.84%`
-    - **Functions:** `98.79%`
-    - **Lines:** `93.88%`
+    - **Statements:** `94.16%`
+    - **Branches:** `85.71%`
+    - **Functions:** `98.80%`
+    - **Lines:** `94.16%`
 - **Frontend (`vitest run`):**
-  - **Test Files:** `3 passed (3)` (`src/tests/EventCard.test.tsx`, `src/tests/BookingModal.test.tsx`, `src/tests/MyBookingsPage.test.tsx`)
-  - **Tests:** `6 passed (6)`
+  - **Test Files:** `4 passed (4)` (`src/tests/EventCard.test.tsx`, `src/tests/BookingModal.test.tsx`, `src/tests/MyBookingsPage.test.tsx`, `src/tests/supabase.test.ts`)
+  - **Tests:** `8 passed (8)`
 
 ---
 

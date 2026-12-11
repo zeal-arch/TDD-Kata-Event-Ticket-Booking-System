@@ -3,6 +3,12 @@ import path from 'node:path';
 import { createApp } from './app.js';
 import { UserRepository } from './repositories/UserRepository.js';
 
+try {
+  process.loadEnvFile(path.resolve(process.cwd(), '.env'));
+} catch {
+  // .env file is optional; environment variables may be injected directly
+}
+
 const PORT = Number(process.env.PORT ?? 4000);
 const DB_PATH = process.env.DB_PATH ?? path.resolve(process.cwd(), 'data', 'event_booking.db');
 const JWT_SECRET = process.env.JWT_SECRET ?? 'dev-event-ticket-booking-secret-change-in-prod';

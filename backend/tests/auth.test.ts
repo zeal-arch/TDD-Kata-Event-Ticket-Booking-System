@@ -12,7 +12,9 @@ describe('Auth API (/api/auth)', () => {
     appInstance = createApp({
       dbPath: dbHandle.dbPath,
       jwtSecret: 'test-jwt-secret',
-      adminInviteSecret: 'test-admin-secret'
+      adminInviteSecret: 'test-admin-secret',
+      supabaseUrl: '',
+      supabasePublishableKey: ''
     });
   });
 
@@ -196,6 +198,34 @@ describe('Auth API (/api/auth)', () => {
         .get('/api/events')
         .set('Authorization', 'Bearer not-a-valid-jwt');
       expect(badToken.status).toBe(401);
+    });
+  });
+
+  describe('GET /api/health', () => {
+    it('reports service health and supabase configuration status', async () => {
+      const unconfigured = await request(appInstance.app).get('/api/health');
+      expect(unconfigured.status).toBe(200);
+      expect(unconfigured.body).toEqual({
+        status: 'ok',
+        database: 'sqlite',
+        supabaseConfigured: false
+      });
+
+      const withSupabase = createApp({
+        dbPath: dbHandle.dbPath,
+        jwtSecret: 'test-jwt-secret',
+        supabaseUrl: 'https://example.supabase.co',
+        supabasePublishableKey: 'sb_publishable_example'
+      });
+      const configuredRes = await request(withSupabase.app).get('/api/health');
+      withSupabase.close();
+
+      expect(configuredRes.status).toBe(200);
+      expect(configuredRes.body).toEqual({
+        status: 'ok',
+        database: 'sqlite',
+        supabaseConfigured: true
+      });
     });
   });
 });
