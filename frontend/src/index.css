@@ -1,7 +1,21 @@
 @import "tailwindcss";
 
+@theme {
+  --color-bms-crimson: #F84464;
+  --color-bms-crimson-hover: #DF2B4E;
+  --color-bms-crimson-soft: #FFF1F4;
+  --color-bms-magenta: #E7165A;
+  --color-bms-charcoal: #333545;
+  --color-bms-navy: #222539;
+  --color-bms-plum: #8E2375;
+  --color-bms-surface: #F5F5F7;
+  --color-bms-ink: #1F2533;
+}
+
 @layer base {
   body {
     font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--color-bms-surface);
+    color: var(--color-bms-ink);
   }
 }

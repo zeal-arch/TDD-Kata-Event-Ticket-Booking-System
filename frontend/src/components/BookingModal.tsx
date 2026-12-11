@@ -34,18 +34,21 @@ export const BookingModal: React.FC<BookingModalProps> = ({ event, onClose, onCo
   const total = (event.ticketPrice * validTickets).toFixed(2);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-        <div className="flex items-start justify-between">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-bms-navy/60 p-4 backdrop-blur-xs">
+      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl border border-slate-200 bg-white p-5 shadow-xl sm:p-6">
+        <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
-            <span className="font-mono text-xs font-semibold text-indigo-600">{event.eventCode}</span>
-            <h2 className="text-xl font-bold text-slate-900">{event.name}</h2>
+            <span className="font-mono text-xs font-semibold text-bms-crimson">
+              {event.eventCode}
+            </span>
+            <h2 className="mt-0.5 text-xl font-bold text-bms-ink">{event.name}</h2>
             <p className="text-sm text-slate-500">{event.venue}</p>
           </div>
           <button
             type="button"
+            aria-label="Close booking modal"
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-bms-ink cursor-pointer"
           >
             ✕
           </button>
@@ -53,7 +56,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({ event, onClose, onCo
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div>
-            <label htmlFor="ticket-count" className="block text-sm font-medium text-slate-700">
+            <label htmlFor="ticket-count" className="block text-sm font-medium text-bms-ink">
               Number of Tickets (max {event.seatsAvailable})
             </label>
             <input
@@ -64,34 +67,34 @@ export const BookingModal: React.FC<BookingModalProps> = ({ event, onClose, onCo
               step={1}
               value={ticketInput}
               onChange={(e) => setTicketInput(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-bms-crimson focus:outline-none focus:ring-2 focus:ring-bms-crimson/20"
               required
             />
           </div>
 
-          <div className="flex items-center justify-between rounded-xl bg-slate-50 p-4">
+          <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-bms-surface p-4">
             <span className="text-sm font-medium text-slate-600">Total Price</span>
-            <span className="text-xl font-bold text-slate-900">${total}</span>
+            <span className="text-xl font-bold text-bms-ink">${total}</span>
           </div>
 
           {error && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
+            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
               {error}
             </div>
           )}
 
-          <div className="flex justify-end gap-2.5 pt-2">
+          <div className="flex flex-col-reverse gap-2.5 pt-2 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 sm:w-auto cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60 cursor-pointer"
+              className="w-full rounded-lg bg-bms-crimson px-5 py-2.5 text-sm font-semibold text-white hover:bg-bms-crimson-hover disabled:opacity-60 sm:w-auto cursor-pointer"
             >
               {submitting ? 'Booking...' : 'Confirm Booking'}
             </button>

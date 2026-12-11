@@ -69,38 +69,41 @@ export const EventsPage: React.FC = () => {
   };
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <div className="mb-8 rounded-3xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-700 p-7 text-white shadow-md">
-        <h1 className="text-3xl font-bold tracking-tight">Upcoming Events</h1>
-        <p className="mt-1.5 max-w-2xl text-sm text-indigo-100">
-          Discover live concerts, conferences, sports matches, and theatre shows. Filter by venue,
-          category, dates, or budget and reserve seats instantly.
+    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      <section className="mb-6 rounded-xl border-l-4 border-l-bms-crimson bg-bms-navy px-5 py-6 text-white shadow-sm sm:px-7">
+        <span className="inline-block rounded bg-bms-crimson px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
+          Now Showing & Upcoming
+        </span>
+        <h1 className="mt-2.5 text-2xl font-bold tracking-tight sm:text-3xl">Upcoming Events</h1>
+        <p className="mt-1.5 max-w-2xl text-sm text-slate-300">
+          Discover live concerts, conferences, sports fixtures, and theatre shows. Filter by venue,
+          category, dates, or budget and lock in your seats instantly.
         </p>
-      </div>
+      </section>
 
       <form
         onSubmit={handleSearch}
-        className="mb-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+        className="mb-6 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5"
       >
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <input
             type="text"
             placeholder="Search event name..."
             value={filters.name}
             onChange={(e) => setFilters((f) => ({ ...f, name: e.target.value }))}
-            className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-bms-crimson focus:outline-none focus:ring-2 focus:ring-bms-crimson/20"
           />
           <input
             type="text"
             placeholder="Venue..."
             value={filters.venue}
             onChange={(e) => setFilters((f) => ({ ...f, venue: e.target.value }))}
-            className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-bms-crimson focus:outline-none focus:ring-2 focus:ring-bms-crimson/20"
           />
           <select
             value={filters.category}
             onChange={(e) => setFilters((f) => ({ ...f, category: e.target.value }))}
-            className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm focus:border-bms-crimson focus:outline-none focus:ring-2 focus:ring-bms-crimson/20"
           >
             <option value="">All Categories</option>
             <option value="concert">Concert</option>
@@ -108,14 +111,14 @@ export const EventsPage: React.FC = () => {
             <option value="sports">Sports</option>
             <option value="theatre">Theatre</option>
           </select>
-          <div className="flex gap-2">
+          <div className="grid grid-cols-2 gap-2">
             <input
               type="number"
               min={0}
               placeholder="Min $"
               value={filters.minPrice}
               onChange={(e) => setFilters((f) => ({ ...f, minPrice: e.target.value }))}
-              className="w-1/2 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-bms-crimson focus:outline-none focus:ring-2 focus:ring-bms-crimson/20"
             />
             <input
               type="number"
@@ -123,36 +126,42 @@ export const EventsPage: React.FC = () => {
               placeholder="Max $"
               value={filters.maxPrice}
               onChange={(e) => setFilters((f) => ({ ...f, maxPrice: e.target.value }))}
-              className="w-1/2 rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-bms-crimson focus:outline-none focus:ring-2 focus:ring-bms-crimson/20"
             />
           </div>
-          <div className="flex items-center gap-2 sm:col-span-2">
-            <label className="text-xs font-medium text-slate-500 whitespace-nowrap">From</label>
-            <input
-              type="date"
-              value={filters.dateFrom}
-              onChange={(e) => setFilters((f) => ({ ...f, dateFrom: e.target.value }))}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            />
-            <label className="text-xs font-medium text-slate-500 whitespace-nowrap">To</label>
-            <input
-              type="date"
-              value={filters.dateTo}
-              onChange={(e) => setFilters((f) => ({ ...f, dateTo: e.target.value }))}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            />
+
+          <div className="grid grid-cols-1 gap-2 sm:col-span-2 sm:grid-cols-2">
+            <div className="flex items-center gap-2">
+              <label className="w-10 shrink-0 text-xs font-semibold text-slate-500">From</label>
+              <input
+                type="date"
+                value={filters.dateFrom}
+                onChange={(e) => setFilters((f) => ({ ...f, dateFrom: e.target.value }))}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-bms-crimson focus:outline-none focus:ring-2 focus:ring-bms-crimson/20"
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <label className="w-10 shrink-0 text-xs font-semibold text-slate-500">To</label>
+              <input
+                type="date"
+                value={filters.dateTo}
+                onChange={(e) => setFilters((f) => ({ ...f, dateTo: e.target.value }))}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-bms-crimson focus:outline-none focus:ring-2 focus:ring-bms-crimson/20"
+              />
+            </div>
           </div>
-          <div className="flex gap-2 sm:col-span-2 lg:justify-end">
+
+          <div className="flex flex-col gap-2 sm:col-span-2 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={handleClear}
-              className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="w-full rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 sm:w-auto cursor-pointer"
             >
               Reset
             </button>
             <button
               type="submit"
-              className="rounded-xl bg-indigo-600 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-700 cursor-pointer"
+              className="w-full rounded-lg bg-bms-crimson px-5 py-2 text-sm font-semibold text-white hover:bg-bms-crimson-hover sm:w-auto cursor-pointer"
             >
               Search Events
             </button>
@@ -161,12 +170,12 @@ export const EventsPage: React.FC = () => {
       </form>
 
       {bannerMessage && (
-        <div className="mb-6 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div className="mb-6 flex items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           <span>{bannerMessage}</span>
           <button
             type="button"
             onClick={() => setBannerMessage(null)}
-            className="font-semibold text-emerald-700 cursor-pointer"
+            className="shrink-0 font-semibold text-emerald-700 cursor-pointer"
           >
             ✕
           </button>
@@ -174,7 +183,7 @@ export const EventsPage: React.FC = () => {
       )}
 
       {error && (
-        <div className="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div className="mb-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           {error}
         </div>
       )}
@@ -182,14 +191,14 @@ export const EventsPage: React.FC = () => {
       {loading ? (
         <div className="py-16 text-center text-sm text-slate-500">Loading upcoming events...</div>
       ) : events.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center">
-          <p className="text-base font-semibold text-slate-700">No upcoming events match your filters</p>
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white py-16 px-4 text-center">
+          <p className="text-base font-semibold text-bms-ink">No upcoming events match your filters</p>
           <p className="mt-1 text-sm text-slate-500">
             Try clearing your search filters or ask an admin to publish new events.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {events.map((event) => (
             <EventCard key={event.id} event={event} onBookClick={setSelectedEvent} />
           ))}

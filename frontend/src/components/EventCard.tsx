@@ -7,10 +7,10 @@ interface EventCardProps {
 }
 
 const CATEGORY_STYLES: Record<string, string> = {
-  concert: 'bg-purple-100 text-purple-800',
-  conference: 'bg-sky-100 text-sky-800',
-  sports: 'bg-emerald-100 text-emerald-800',
-  theatre: 'bg-amber-100 text-amber-800'
+  concert: 'bg-bms-crimson-soft text-bms-crimson',
+  conference: 'bg-slate-100 text-bms-navy',
+  sports: 'bg-emerald-50 text-emerald-700',
+  theatre: 'bg-fuchsia-50 text-bms-plum'
 };
 
 export const EventCard: React.FC<EventCardProps> = ({ event, onBookClick }) => {
@@ -31,62 +31,70 @@ export const EventCard: React.FC<EventCardProps> = ({ event, onBookClick }) => {
   });
 
   return (
-    <article className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
-      <div>
-        <div className="flex items-center justify-between gap-2">
-          <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${badgeStyle}`}>
-            {event.category}
-          </span>
-          <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-600">
-            {event.eventCode}
-          </span>
-        </div>
+    <article className="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md">
+      <div className="h-1.5 w-full bg-bms-crimson" />
 
-        <h3 className="mt-3 text-lg font-bold text-slate-900">{event.name}</h3>
-
-        <dl className="mt-3 space-y-1.5 text-sm text-slate-600">
-          <div className="flex items-center justify-between">
-            <dt className="font-medium text-slate-500">Venue</dt>
-            <dd className="text-right font-medium text-slate-800">{event.venue}</dd>
-          </div>
-          <div className="flex items-center justify-between">
-            <dt className="font-medium text-slate-500">Date & Time</dt>
-            <dd className="text-right">{formattedDate}</dd>
-          </div>
-          <div className="flex items-center justify-between">
-            <dt className="font-medium text-slate-500">Seats Left</dt>
-            <dd
-              className={`font-semibold ${
-                isSoldOut
-                  ? 'text-rose-600'
-                  : event.seatsAvailable <= 10
-                    ? 'text-amber-600'
-                    : 'text-emerald-600'
-              }`}
-            >
-              {isSoldOut ? 'Sold Out' : `${event.seatsAvailable} available`}
-            </dd>
-          </div>
-        </dl>
-      </div>
-
-      <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+      <div className="flex flex-1 flex-col justify-between p-5">
         <div>
-          <span className="text-xs text-slate-500">Ticket Price</span>
-          <p className="text-xl font-bold text-slate-900">${event.ticketPrice.toFixed(2)}</p>
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className={`rounded-md px-2.5 py-0.5 text-xs font-semibold capitalize ${badgeStyle}`}
+            >
+              {event.category}
+            </span>
+            <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs font-medium text-slate-600">
+              {event.eventCode}
+            </span>
+          </div>
+
+          <h3 className="mt-3 text-lg font-bold leading-snug text-bms-ink">{event.name}</h3>
+
+          <dl className="mt-3 space-y-2 text-sm text-slate-600">
+            <div className="flex items-start justify-between gap-3">
+              <dt className="shrink-0 font-medium text-slate-500">Venue</dt>
+              <dd className="text-right font-medium text-bms-ink">{event.venue}</dd>
+            </div>
+            <div className="flex items-start justify-between gap-3">
+              <dt className="shrink-0 font-medium text-slate-500">Date & Time</dt>
+              <dd className="text-right">{formattedDate}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <dt className="shrink-0 font-medium text-slate-500">Seats Left</dt>
+              <dd
+                className={`font-semibold ${
+                  isSoldOut
+                    ? 'text-bms-crimson'
+                    : event.seatsAvailable <= 10
+                      ? 'text-amber-600'
+                      : 'text-emerald-700'
+                }`}
+              >
+                {isSoldOut ? 'Sold Out' : `${event.seatsAvailable} available`}
+              </dd>
+            </div>
+          </dl>
         </div>
-        <button
-          type="button"
-          disabled={isDisabled}
-          onClick={() => onBookClick(event)}
-          className={`rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
-            isDisabled
-              ? 'cursor-not-allowed bg-slate-200 text-slate-500'
-              : 'cursor-pointer bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm'
-          }`}
-        >
-          {hasStarted ? 'Started' : isSoldOut ? 'Sold Out' : 'Book'}
-        </button>
+
+        <div className="mt-5 flex items-center justify-between gap-3 border-t border-dashed border-slate-200 pt-4">
+          <div>
+            <span className="block text-[11px] font-medium uppercase tracking-wide text-slate-500">
+              Ticket Price
+            </span>
+            <p className="text-xl font-bold text-bms-ink">${event.ticketPrice.toFixed(2)}</p>
+          </div>
+          <button
+            type="button"
+            disabled={isDisabled}
+            onClick={() => onBookClick(event)}
+            className={`rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors ${
+              isDisabled
+                ? 'cursor-not-allowed bg-slate-200 text-slate-500'
+                : 'cursor-pointer bg-bms-crimson text-white hover:bg-bms-crimson-hover shadow-xs'
+            }`}
+          >
+            {hasStarted ? 'Started' : isSoldOut ? 'Sold Out' : 'Book'}
+          </button>
+        </div>
       </div>
     </article>
   );

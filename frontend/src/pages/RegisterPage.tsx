@@ -34,101 +34,106 @@ export const RegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-80px)] max-w-md items-center px-4 py-10">
-      <div className="w-full rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <h1 className="text-2xl font-bold text-slate-900">Create your account</h1>
-        <p className="mt-1 text-sm text-slate-500">Book concerts, conferences, sports, and theatre.</p>
+    <div className="mx-auto flex w-full max-w-md flex-1 items-center px-4 py-8 sm:py-12">
+      <div className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="h-1.5 w-full bg-bms-crimson" />
+        <div className="p-6 sm:p-8">
+          <h1 className="text-2xl font-bold text-bms-ink">Create your account</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Book concerts, conferences, sports, and theatre.
+          </p>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label htmlFor="reg-name" className="block text-sm font-medium text-slate-700">
-              Full Name
-            </label>
-            <input
-              id="reg-name"
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Alice Johnson"
-              required
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="reg-email" className="block text-sm font-medium text-slate-700">
-              Email
-            </label>
-            <input
-              id="reg-email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="alice@example.com"
-              required
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="reg-password" className="block text-sm font-medium text-slate-700">
-              Password (min 6 characters)
-            </label>
-            <input
-              id="reg-password"
-              type="password"
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              required
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-            />
-          </div>
-
-          <div className="pt-1">
-            <label className="flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <div>
+              <label htmlFor="reg-name" className="block text-sm font-medium text-bms-ink">
+                Full Name
+              </label>
               <input
-                type="checkbox"
-                checked={registerAsAdmin}
-                onChange={(e) => setRegisterAsAdmin(e.target.checked)}
-                className="rounded border-slate-300 text-indigo-600"
-              />
-              Register as Admin (requires invite secret)
-            </label>
-            {registerAsAdmin && (
-              <input
-                type="password"
-                value={adminSecret}
-                onChange={(e) => setAdminSecret(e.target.value)}
-                placeholder="Admin invite secret"
+                id="reg-name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Alice Johnson"
                 required
-                className="mt-2 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-bms-crimson focus:outline-none focus:ring-2 focus:ring-bms-crimson/20"
               />
-            )}
-          </div>
-
-          {error && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
-              {error}
             </div>
-          )}
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60 cursor-pointer"
-          >
-            {submitting ? 'Creating account...' : 'Register'}
-          </button>
-        </form>
+            <div>
+              <label htmlFor="reg-email" className="block text-sm font-medium text-bms-ink">
+                Email
+              </label>
+              <input
+                id="reg-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="alice@example.com"
+                required
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-bms-crimson focus:outline-none focus:ring-2 focus:ring-bms-crimson/20"
+              />
+            </div>
 
-        <p className="mt-6 text-center text-sm text-slate-600">
-          Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-indigo-600 hover:text-indigo-700">
-            Log in
-          </Link>
-        </p>
+            <div>
+              <label htmlFor="reg-password" className="block text-sm font-medium text-bms-ink">
+                Password (min 6 characters)
+              </label>
+              <input
+                id="reg-password"
+                type="password"
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                required
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-bms-crimson focus:outline-none focus:ring-2 focus:ring-bms-crimson/20"
+              />
+            </div>
+
+            <div className="pt-1">
+              <label className="flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={registerAsAdmin}
+                  onChange={(e) => setRegisterAsAdmin(e.target.checked)}
+                  className="rounded border-slate-300 accent-bms-crimson"
+                />
+                Register as Admin (requires invite secret)
+              </label>
+              {registerAsAdmin && (
+                <input
+                  type="password"
+                  value={adminSecret}
+                  onChange={(e) => setAdminSecret(e.target.value)}
+                  placeholder="Admin invite secret"
+                  required
+                  className="mt-2 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-bms-crimson focus:outline-none focus:ring-2 focus:ring-bms-crimson/20"
+                />
+              )}
+            </div>
+
+            {error && (
+              <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full rounded-lg bg-bms-crimson px-4 py-2.5 text-sm font-semibold text-white hover:bg-bms-crimson-hover disabled:opacity-60 cursor-pointer"
+            >
+              {submitting ? 'Creating account...' : 'Register'}
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-slate-600">
+            Already have an account?{' '}
+            <Link to="/login" className="font-semibold text-bms-crimson hover:text-bms-crimson-hover">
+              Log in
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );
