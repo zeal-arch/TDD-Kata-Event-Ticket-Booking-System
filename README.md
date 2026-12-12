@@ -52,12 +52,14 @@ A full-stack **Event Ticket Booking System** built using strict **Test-Driven De
 │   │   └── utils/              # Shared parameter & numeric validators
 │   ├── supabase/               # PostgreSQL schema SQL (users, events, bookings, RLS)
 │   └── tests/                  # Integration, unit, and live full-stack E2E test suites
-├── frontend/
-│   └── src/
-│       ├── api/                # Typed Fetch client
-│       ├── context/            # AuthContext (JWT session)
-│       ├── components/         # Navbar, EventCard, BookingModal, AdminEventModal
-│       └── pages/              # Login, Register, Events, MyBookings, AdminEvents
+├── docs/
+│   └── screenshots/            # Application UI screenshots
+└── frontend/
+    └── src/
+        ├── api/                # Typed Fetch client
+        ├── context/            # AuthContext (JWT session)
+        ├── components/         # Navbar, EventCard, BookingModal, AdminEventModal
+        └── pages/              # Login, Register, Events, MyBookings, AdminEvents
 ```
 
 ---
@@ -137,4 +139,19 @@ Latest observed results (**39 tests passed across 11 test files**):
 
 ## Screenshots
 
-> Add screenshots of the running application here (Events Dashboard, Booking Modal, My Bookings, and Admin Console) before final submission.
+### Upcoming Events Dashboard
+![Upcoming Events Dashboard](docs/screenshots/events-dashboard.png)
+
+### Ticket Booking Modal
+![Booking Modal](docs/screenshots/booking-modal.png)
+
+### My Bookings
+![My Bookings Page](docs/screenshots/my-bookings.png)
+
+### Admin Event Console
+![Admin Console](docs/screenshots/admin-console.png)
+
+### Login & Responsive Mobile View
+| Login | Mobile Events View |
+| :---: | :---: |
+| ![Login Page](docs/screenshots/login-page.png) | ![Mobile Events View](docs/screenshots/mobile-events.png) |
